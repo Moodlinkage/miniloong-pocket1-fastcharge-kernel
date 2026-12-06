@@ -37,8 +37,7 @@
   .badge.hot{background:linear-gradient(90deg,#f59e0b,#e11d48);border-color:transparent}
 
   /* ---------- LANGUAGE TABS ---------- */
-  .tabbar{position:sticky;top:14px;z-index:20;max-width:920px;margin:-58px auto 0;
-        padding:0 24px;position:sticky}
+  .tabbar{position:sticky;top:14px;z-index:20;max-width:920px;margin:-58px auto 0;padding:0 24px}
   .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
         border-radius:16px;padding:7px;box-shadow:0 10px 30px rgba(15,23,42,.12);width:max-content}
   .tab{border:0;background:transparent;cursor:pointer;font-size:14px;font-weight:700;
@@ -62,6 +61,7 @@
   .card.amber{border-top-color:var(--amber)}
   .card.rose{border-top-color:var(--rose)}
   .card h2{font-size:19px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .card h3{font-size:15px;font-weight:800;margin:18px 0 8px;color:var(--ink)}
   .dot{width:10px;height:10px;border-radius:3px;background:var(--indigo);flex:none}
   .violet .dot{background:var(--violet)} .cyan .dot{background:var(--cyan)}
   .green .dot{background:var(--green)} .amber .dot{background:var(--amber)}
@@ -72,6 +72,26 @@
   .card li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;
        border-radius:50%;background:var(--cyan)}
   strong{color:var(--ink)}
+
+  /* ---------- DOWNLOAD CTA ---------- */
+  .cta{background:linear-gradient(135deg,#1d4ed8,#6d28d9 55%,#0e7490);color:#fff;border:0;
+       box-shadow:0 12px 30px rgba(79,70,229,.28)}
+  .cta h2{color:#fff}
+  .cta p{color:#e0e7ff}
+  .cta .dot{background:#fde68a}
+  .btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;
+       font-weight:800;font-size:14px;text-decoration:none;transition:.2s}
+  .btn-primary{background:#fff;color:#4338ca}
+  .btn-primary:hover{background:#fde68a;color:#7c2d12;text-decoration:none;transform:translateY(-2px)}
+  .btn-ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff}
+  .btn-ghost:hover{background:rgba(255,255,255,.24);text-decoration:none;transform:translateY(-2px)}
+  .asset-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:18px}
+  .asset-list a{display:block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);
+       border-radius:10px;padding:11px 13px;color:#fff;font-size:13px}
+  .asset-list a:hover{background:rgba(255,255,255,.23);text-decoration:none;transform:translateY(-2px)}
+  .asset-list b{display:block;font-size:13px;margin-bottom:2px}
+  .asset-list span{font-size:11px;opacity:.82;word-break:break-all}
 
   /* stat blocks */
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
@@ -87,17 +107,18 @@
   table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;border-radius:12px;overflow:hidden}
   th{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;text-align:left;
      padding:11px 14px;font-weight:700}
-  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
   tr:last-child td{border-bottom:0}
   tbody tr:nth-child(even){background:#f8fafc}
   .up{color:var(--green);font-weight:700}
   .flat{color:var(--cyan);font-weight:700}
+  .yes{color:var(--rose);font-weight:700}
 
   /* code */
   pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow-x:auto;
       font-size:13px;line-height:1.65;margin:12px 0}
   code{font-family:"SF Mono",Consolas,"Liberation Mono",monospace}
-  .cmt{color:#94a3b8} .add{color:#4ade80} .del{color:#f87171}
+  .cmt{color:#94a3b8} .add{color:#4ade80} .del{color:#f87171} .kw{color:#c4b5fd}
 
   /* steps */
   .steps{counter-reset:s;list-style:none;margin:10px 0}
@@ -107,11 +128,28 @@
       color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .steps li::after{content:none}
 
+  /* flow diagram */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+  .flow-node{flex:1;min-width:140px;background:#f8fafc;border:1px solid var(--line);
+      border-radius:12px;padding:12px;text-align:center}
+  .flow-node b{display:block;font-size:13px;color:var(--ink)}
+  .flow-node small{font-size:11px;color:var(--muted)}
+  .flow-node.bad{background:#fff1f2;border-color:#fecdd3}
+  .flow-node.good{background:#ecfdf5;border-color:#a7f3d0}
+  .flow-arrow{align-self:center;color:var(--muted);font-weight:800;font-size:16px}
+
   /* notice */
   .notice{border-left:4px solid var(--amber);background:#fffbeb;border-radius:0 12px 12px 0;
       padding:14px 18px;margin:10px 0;color:#92400e;font-size:14px}
   .notice.good{border-color:var(--green);background:#ecfdf5;color:#065f46}
+  .notice.info{border-color:var(--cyan);background:#ecfeff;color:#155e75}
   .notice b{color:inherit}
+
+  /* FAQ */
+  .faq details{border:1px solid var(--line);border-radius:10px;margin:9px 0;background:#fbfdff}
+  .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--ink);font-size:14px}
+  .faq details[open] summary{border-bottom:1px solid var(--line)}
+  .faq details p{padding:10px 16px 12px;margin:0}
 
   /* source links */
   .src{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
@@ -127,7 +165,7 @@
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;
       background:#eef2ff;color:var(--indigo);margin:0 3px}
 
-  @media(max-width:600px){.hero h1{font-size:25px}.tabbar{margin-top:-46px}.card{padding:20px}}
+  @media(max-width:600px){.hero h1{font-size:25px}.tabbar{margin-top:-46px}.card{padding:20px}.flow-arrow{display:none}}
 </style>
 </head>
 <body>
@@ -140,8 +178,8 @@
     <div class="badges">
       <span class="badge hot" id="hotBadge">⚡ 200–300 mA → 1.08–1.20 A</span>
       <span class="badge">GPL-2.0</span>
-      <span class="badge">非官方项目</span>
-      <span class="badge">无需改 DTB</span>
+      <span class="badge" id="heroBadge3">非官方项目</span>
+      <span class="badge" id="heroBadge4">无需改 DTB</span>
     </div>
   </div>
 </header>
@@ -157,6 +195,22 @@
 
 <!-- ==================== 中文 ==================== -->
 <div class="panel active" id="panelZh">
+
+  <section class="card cta">
+    <h2><span class="dot"></span>下载 / Get the code</h2>
+    <p>补丁、完整构建包和使用说明都在 GitHub Release 页面，可直接下载，无需登录。</p>
+    <div class="btnrow">
+      <a class="btn btn-primary" href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/tag/v1.0.0" target="_blank" rel="noopener">⬇ 前往 Release v1.0.0 下载</a>
+      <a class="btn btn-ghost" href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+    </div>
+    <div class="asset-list">
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0001-rk817-ac-fallback.patch"><b>0001-rk817-ac-fallback.patch</b><span>核心快充补丁 · 必需</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0002-fixdep-crlf.patch"><b>0002-fixdep-crlf.patch</b><span>fixdep CRLF 兼容</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0003-disable-gcc13-abi-options.patch"><b>0003-disable-gcc13-abi-options.patch</b><span>GCC 13 ABI 规避</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/PATCH-USAGE.md"><b>PATCH-USAGE.md</b><span>补丁使用说明</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/github_release.zip"><b>github_release.zip</b><span>完整构建包 · 131 KB</span></a>
+    </div>
+  </section>
 
   <section class="card violet">
     <h2><span class="dot"></span>系统版本与来源</h2>
@@ -183,13 +237,60 @@
   </section>
 
   <section class="card cyan">
-    <h2><span class="dot"></span>原理</h2>
-    <p>RK817 驱动检测到 VBUS，但 USB PHY 没有提供 SDP/DCP/CDP 分类时，会走 <code>USB fallback</code>，硬编码按 <strong>450 mA</strong> 充电。原厂 DTB 里其实已有 <code>max_input_current = 1500 mA</code>（<code>0x5dc</code>），但该分支未使用它。补丁把 fallback 改为 <code>USB_TYPE_AC_CHARGER</code>，从而读到 DTB 的 1500 mA。</p>
+    <h2><span class="dot"></span>问题现象与根因</h2>
+    <p>这台掌机插上充电器时，电池电流只有 <strong>200–300 mA</strong>，远低于预期。容量约 6000 mAh 的电池，按这个速度充满要十几个小时。看似是"充电慢"，本质是<strong>驱动选错了充电类型分支</strong>。</p>
+
+    <h3>充电决策链</h3>
+    <div class="flow">
+      <div class="flow-node"><b>VBUS 出现</b><small>充电器插入，RK817 检测到外部供电</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><b>读取 extcon 类型</b><small>判断 SDP / DCP / CDP / AC</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node bad"><b>类型缺失</b><small>USB PHY 未上报分类</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node bad"><b>USB fallback</b><small>硬编码 450 mA</small></div>
+    </div>
+    <p>关键一行在 <code>drivers/power/supply/rk817_charger.c</code>：当 VBUS 存在但 extcon 没有给出充电器类型时，驱动把类型设为 <code>USB_TYPE_USB_CHARGER</code>。这个分支调用 <code>rk817_charge_set_input_current(charge, INPUT_450MA)</code>，把输入电流写死为 450 mA。</p>
+    <pre><code><span class="cmt">// 改造前：无 extcon 分类时走 USB 分支</span>
+<span class="kw">case</span> USB_TYPE_USB_CHARGER:
+    rk817_charge_set_input_current(charge, <span class="del">INPUT_450MA</span>);
+    <span class="kw">break</span>;
+
+<span class="cmt">// AC / CDP 分支才会读取 DTB 的 max_input_current</span>
+<span class="kw">case</span> USB_TYPE_AC_CHARGER:
+<span class="kw">case</span> USB_TYPE_CDP_CHARGER:
+    rk817_charge_set_input_current(charge, charge-&gt;<span class="add">max_input_current</span>);
+    <span class="kw">break</span>;</code></pre>
+  </section>
+
+  <section class="card amber">
+    <h2><span class="dot"></span>DTB 里其实早就写对了</h2>
+    <p>从官方镜像提取的 <code>rk3566-miniloong.dtb</code> 反编译后，charger 节点的关键值是：</p>
+    <pre><code>charger {
+    compatible = <span class="add">"rk817,charger"</span>;
+    min_input_voltage   = &lt;0x1194&gt;;  <span class="cmt">/* 4500 mV */</span>
+    max_input_current   = &lt;<span class="add">0x5dc</span>&gt;;  <span class="cmt">/* 1500 mA */</span>
+    max_chrg_current    = &lt;0x7d0&gt;;  <span class="cmt">/* 2000 mA */</span>
+    max_chrg_voltage    = &lt;0x109a&gt;; <span class="cmt">/* 4250 mV */</span>
+};</code></pre>
+    <p><code>0x5dc = 1500</code>，也就是说 <strong>1500 mA 这个数值原厂 DTB 里本来就有</strong>。问题不在于 DTB 配小了，而在于驱动走了 USB fallback 分支，压根没去读这个值。</p>
+    <div class="notice good"><b>关键结论：</b>DTB 改造前后都是 <b>1500 mA</b>，变化的是它被不被驱动采用。所谓"改造前 450 mA"来自驱动硬编码，不是 DTB 设定。</div>
+  </section>
+
+  <section class="card green">
+    <h2><span class="dot"></span>补丁做了什么</h2>
+    <p>核心补丁 <code>0001-rk817-ac-fallback.patch</code> 只改了分类：把无 extcon 时的 fallback 从 <code>USB_TYPE_USB_CHARGER</code> 改为 <code>USB_TYPE_AC_CHARGER</code>。这样驱动就会进入 AC 分支，读取 DTB 的 1500 mA，而不再使用写死的 450 mA。</p>
     <pre><code><span class="del">- charge-&gt;usb_charger = USB_TYPE_USB_CHARGER;</span>
 <span class="del">- rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);</span>
 <span class="add">+ charge-&gt;usb_charger = USB_TYPE_AC_CHARGER;</span>
 <span class="add">+ rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);</span></code></pre>
-    <div class="notice good">DTB 数值前后都是 <b>1500 mA</b>，变化的是它被不被驱动采用；改造前实际限流是写死的 <b>450 mA</b>。</div>
+    <div class="notice info"><b>为什么安全：</b>不改 DTB、不替换 <code>/lib/modules/</code> 下的原厂模块、不改设备树二进制。只重编 <code>Image</code>，原厂模块 vermagic 一致（<code>CONFIG_MODVERSIONS</code> 关闭），可直接复用。</div>
+
+    <h3>另外两个补丁解决什么</h3>
+    <ul>
+      <li><strong>0002 fixdep CRLF：</strong>Windows 托管交叉编译器生成的 <code>.d</code> 依赖文件是 CRLF 换行，<code>fixdep</code> 解析失败导致编译中断。补丁让 fixdep 兼容 CRLF。</li>
+      <li><strong>0003 GCC13 ABI：</strong>GCC 13.2 的 <code>olddefconfig</code> 会静默开启 <code>CONFIG_ARM64_PTR_AUTH</code>、<code>CONFIG_ARM64_MTE</code>、<code>CONFIG_STACKPROTECTOR_PER_TASK</code> 等 GCC 6.3 时代不存在的选项，改变内核 ABI / 代码生成，实测导致开机画面偏移、WiFi 失效。补丁在 Kconfig 层关闭这些选项。</li>
+    </ul>
   </section>
 
   <section class="card green">
@@ -209,19 +310,75 @@
         <tr><td>开机画面</td><td>正常</td><td>正常</td></tr>
       </tbody>
     </table>
+    <p style="font-size:13px;margin-top:10px">接近满电时电池进入 CV 阶段，电流自然降到几百 mA，属正常现象；上表对比的是恒流阶段。</p>
   </section>
 
   <section class="card">
-    <h2><span class="dot"></span>快速开始</h2>
-    <ol class="steps">
-      <li>从官方 dArkOS 镜像提取 <code>Image</code>、<code>rk3566-miniloong.dtb</code>、<code>uInitrd</code> 和 <code>extlinux.conf</code></li>
-      <li>按 <code>docs/BUILD.md</code> 准备交叉编译环境与源码</li>
-      <li>应用 <code>patches/</code> 下的补丁（用法见 <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>）</li>
-      <li>用 <code>configs/build.config</code> 作为 <code>.config</code>，<strong>不要运行 olddefconfig</strong></li>
-      <li>编译 <code>Image</code></li>
-      <li>用 <code>scripts/deploy.sh</code> 安全替换 <code>/boot/Image</code></li>
-      <li>重启后用 <code>scripts/verify.sh</code> 验证</li>
-    </ol>
+    <h2><span class="dot"></span>使用方法（完整）</h2>
+    <p>这些是标准 <code>diff -u</code> <strong>源码补丁</strong>，不是系统镜像、也不是可直接刷入的二进制内核。需要在编译内核之前打到 dArkOS 官方 <code>kernel_5_10_226</code> 源码树上。逐字完整版见 <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/BUILD.md">docs/BUILD.md</a>，独立文件版见 <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>。</p>
+
+    <h3>1. 三个补丁分别做什么</h3>
+    <table>
+      <thead><tr><th>补丁</th><th>作用</th><th>必需</th></tr></thead>
+      <tbody>
+        <tr><td><code>0001-rk817-ac-fallback.patch</code></td><td>核心快充修复：AC fallback 读取 DTB 的 1500 mA</td><td class="yes">必需</td></tr>
+        <tr><td><code>0002-fixdep-crlf.patch</code></td><td>Windows 交叉编译器 CRLF <code>.d</code> 文件的 fixdep 兼容</td><td>Windows 必需</td></tr>
+        <tr><td><code>0003-disable-gcc13-abi-options.patch</code></td><td>关闭 GCC 13 新增 ABI 选项，避免开机偏移/WiFi 失效</td><td>GCC 13 必需</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2. 准备源码</h3>
+    <pre><code>git clone https://github.com/christianhaitian/kernel_5_10_226.git
+<span class="cmt"># Windows / MSYS2 下直接 checkout 会因保留设备名 aux.c 失败，改用：</span>
+git -c core.autocrlf=false -c core.eol=lf archive HEAD | tar -x -C ../kernel_src_lf
+cd ../kernel_src_lf</code></pre>
+    <p><code>core.autocrlf=false</code> 与 <code>core.eol=lf</code> 用于避免 CRLF 导致 Kconfig 解析失败。另外注意 <code>tar</code> 遇到符号链接权限问题可能漏掉少量头文件，需比对 <code>git ls-tree -r --name-only HEAD</code> 补齐。</p>
+
+    <h3>3. 先演练，再正式打补丁</h3>
+    <pre><code><span class="cmt"># 演练：确认每片都能干净应用</span>
+patch -p1 --dry-run &lt; ../patches/0001-rk817-ac-fallback.patch
+patch -p1 --dry-run &lt; ../patches/0002-fixdep-crlf.patch
+patch -p1 --dry-run &lt; ../patches/0003-disable-gcc13-abi-options.patch
+
+<span class="cmt"># 全部通过后再按顺序正式应用</span>
+patch -p1 &lt; ../patches/0001-rk817-ac-fallback.patch
+patch -p1 &lt; ../patches/0002-fixdep-crlf.patch
+patch -p1 &lt; ../patches/0003-disable-gcc13-abi-options.patch</code></pre>
+    <p>若出现 <code>FAILED</code> 或 <code>Reversed (or previously applied) patch detected</code>，说明源码版本不符或补丁已打过，不要硬打。</p>
+
+    <h3>4. 打完补丁后两个必做项</h3>
+    <p><strong>不要重新生成配置。</strong>用本仓库的最终配置，<strong>绝对不要运行 <code>olddefconfig</code></strong>：</p>
+    <pre><code>cp ../configs/build.config .config
+<span class="cmt"># 如需无交互校验，只能用 syncconfig，不能用 olddefconfig</span>
+make ARCH=arm64 CROSS_COMPILE=&lt;toolchain-bin&gt;/aarch64-none-linux-gnu- syncconfig</code></pre>
+    <p><strong>禁用 dArkOS 自带的 gcc wrapper</strong>（它把所有 warning 升级为 error，且是 Python2 风格语法）：</p>
+    <pre><code>[ -f scripts/gcc-wrapper.py ] &amp;&amp; mv scripts/gcc-wrapper.py scripts/gcc-wrapper.py.disabled</code></pre>
+
+    <h3>5. 编译、部署、验证</h3>
+    <pre><code><span class="cmt"># 编译</span>
+make ARCH=arm64 CROSS_COMPILE=&lt;toolchain-bin&gt;/aarch64-none-linux-gnu- \
+     KCFLAGS="-Wno-error" -j8 Image
+
+<span class="cmt"># 静态检查：应看到 AC fallback，且没有 USB fallback</span>
+strings arch/arm64/boot/Image | grep "using AC fallback"
+strings arch/arm64/boot/Image | grep "using USB fallback"   <span class="cmt"># 应无输出</span>
+
+<span class="cmt"># 部署（校验 MD5，失败自动恢复原内核；不会自动重启）</span>
+export DEVICE_HOST='&lt;user&gt;@&lt;device-ip&gt;'
+export SSH_PASSWORD='&lt;ssh-password&gt;'
+./scripts/deploy.sh ./arch/arm64/boot/Image
+
+<span class="cmt"># 重启后验证</span>
+./scripts/verify.sh</code></pre>
+    <p>插上充电器应看到 <code>VBUS present without extcon charger type; using AC fallback</code>，电池电流约 1.08–1.20 A。</p>
+
+    <h3>6. 常见问题</h3>
+    <div class="faq">
+      <details><summary>只打 0001 可以吗？</summary><p>可以。Linux 下不用 GCC 13 时 0002 / 0003 可跳过，核心快充修复只需 0001。</p></details>
+      <details><summary>补丁打不上怎么办？</summary><p>先 <code>patch -p1 --dry-run</code>；若提示已打过，用 <code>patch -p1 -R --dry-run</code> 反查；若版本不符，请使用官方 <code>kernel_5_10_226</code> 的同一提交。</p></details>
+      <details><summary>改了 DTB 吗？</summary><p>没有。原厂 DTB 的 <code>max_input_current = 0x5dc (1500mA)</code> 本来就是对的，改造前驱动走 USB fallback 写死 450 mA 才读不到，补丁只改驱动。</p></details>
+      <details><summary>部署失败会变砖吗？</summary><p><code>deploy.sh</code> 会先检查当前 <code>/boot/Image</code> 是否为已知原版，上传后校验 MD5，失败时自动写回 <code>/boot/kernel-backup/Image.orig</code>。但请自行保留 TF 卡原版镜像作为最后手段。</p></details>
+    </div>
   </section>
 
   <section class="card amber">
@@ -230,7 +387,7 @@
       <li>替换内核有风险：确认设备上有 <code>/boot/kernel-backup/Image.orig</code> 或 TF 卡原版镜像</li>
       <li>GCC 13.x 的 <code>olddefconfig</code> 会静默开启 GCC 6.3 时代不存在的 ABI 选项，导致开机画面偏移、WiFi 失效；本仓库已规避</li>
       <li>原厂模块 <code>8723ds.ko</code> 不需要重编，vermagic 一致且 <code>CONFIG_MODVERSIONS</code> 关闭</li>
-      <li>保留恢复手段，出问题立即写回原版 <code>Image</code></li>
+      <li>部署脚本不会自动重启，请确认后再重启</li>
     </ul>
   </section>
 
@@ -244,6 +401,22 @@
 
 <!-- ==================== ENGLISH ==================== -->
 <div class="panel" id="panelEn">
+
+  <section class="card cta">
+    <h2><span class="dot"></span>Download / Get the code</h2>
+    <p>All patches, the complete build kit and the usage guide live on the GitHub Release page. Download directly — no login required.</p>
+    <div class="btnrow">
+      <a class="btn btn-primary" href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/tag/v1.0.0" target="_blank" rel="noopener">⬇ Go to Release v1.0.0</a>
+      <a class="btn btn-ghost" href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel" target="_blank" rel="noopener">View GitHub repository ↗</a>
+    </div>
+    <div class="asset-list">
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0001-rk817-ac-fallback.patch"><b>0001-rk817-ac-fallback.patch</b><span>Core fast-charge patch · required</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0002-fixdep-crlf.patch"><b>0002-fixdep-crlf.patch</b><span>fixdep CRLF compatibility</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/0003-disable-gcc13-abi-options.patch"><b>0003-disable-gcc13-abi-options.patch</b><span>GCC 13 ABI workaround</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/PATCH-USAGE.md"><b>PATCH-USAGE.md</b><span>Patch usage guide</span></a>
+      <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/releases/download/v1.0.0/github_release.zip"><b>github_release.zip</b><span>Full build kit · 131 KB</span></a>
+    </div>
+  </section>
 
   <section class="card violet">
     <h2><span class="dot"></span>OS version &amp; source</h2>
@@ -270,13 +443,60 @@
   </section>
 
   <section class="card cyan">
-    <h2><span class="dot"></span>How it works</h2>
-    <p>The RK817 driver detects VBUS, but when the USB PHY reports no SDP/DCP/CDP type it falls back to <code>USB fallback</code> and hard-codes <strong>450 mA</strong>. The factory DTB already declares <code>max_input_current = 1500 mA</code> (<code>0x5dc</code>), but that path never uses it. The patch switches the fallback to <code>USB_TYPE_AC_CHARGER</code> so the 1500 mA DTB value is read.</p>
+    <h2><span class="dot"></span>Problem &amp; root cause</h2>
+    <p>With a charger plugged in, the battery drew only <strong>200–300 mA</strong> — far below expectation. For a ~6000 mAh battery that means many hours to fill. The "slow charging" is really <strong>the driver choosing the wrong charger-type branch</strong>.</p>
+
+    <h3>The decision chain</h3>
+    <div class="flow">
+      <div class="flow-node"><b>VBUS present</b><small>Charger plugged in; RK817 detects external power</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node"><b>Read extcon type</b><small>SDP / DCP / CDP / AC</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node bad"><b>Type missing</b><small>USB PHY reports no classification</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node bad"><b>USB fallback</b><small>Hard-coded 450 mA</small></div>
+    </div>
+    <p>The key line is in <code>drivers/power/supply/rk817_charger.c</code>: when VBUS is present but extcon reports no type, the driver sets the type to <code>USB_TYPE_USB_CHARGER</code>. That branch calls <code>rk817_charge_set_input_current(charge, INPUT_450MA)</code>, hard-coding 450 mA.</p>
+    <pre><code><span class="cmt">// Before: no extcon type falls into the USB branch</span>
+<span class="kw">case</span> USB_TYPE_USB_CHARGER:
+    rk817_charge_set_input_current(charge, <span class="del">INPUT_450MA</span>);
+    <span class="kw">break</span>;
+
+<span class="cmt">// Only the AC / CDP branch reads the DTB value</span>
+<span class="kw">case</span> USB_TYPE_AC_CHARGER:
+<span class="kw">case</span> USB_TYPE_CDP_CHARGER:
+    rk817_charge_set_input_current(charge, charge-&gt;<span class="add">max_input_current</span>);
+    <span class="kw">break</span>;</code></pre>
+  </section>
+
+  <section class="card amber">
+    <h2><span class="dot"></span>The DTB was already correct</h2>
+    <p>Decompiling <code>rk3566-miniloong.dtb</code> from the official image shows the charger node:</p>
+    <pre><code>charger {
+    compatible = <span class="add">"rk817,charger"</span>;
+    min_input_voltage   = &lt;0x1194&gt;;  <span class="cmt">/* 4500 mV */</span>
+    max_input_current   = &lt;<span class="add">0x5dc</span>&gt;;  <span class="cmt">/* 1500 mA */</span>
+    max_chrg_current    = &lt;0x7d0&gt;;  <span class="cmt">/* 2000 mA */</span>
+    max_chrg_voltage    = &lt;0x109a&gt;; <span class="cmt">/* 4250 mV */</span>
+};</code></pre>
+    <p><code>0x5dc = 1500</code> — the <strong>1500 mA value was already in the factory DTB</strong>. The DTB was not set too low; the driver simply took the USB fallback branch and never read it.</p>
+    <div class="notice good"><b>Key point:</b> the DTB stays at <b>1500 mA</b> before and after — what changes is whether the driver uses it. The "450 mA before" came from a hard-coded driver value, not from the DTB.</div>
+  </section>
+
+  <section class="card green">
+    <h2><span class="dot"></span>What the patch changes</h2>
+    <p>The core patch <code>0001-rk817-ac-fallback.patch</code> changes only the classification: without an extcon type it uses <code>USB_TYPE_AC_CHARGER</code> instead of <code>USB_TYPE_USB_CHARGER</code>. The driver then enters the AC branch and reads the DTB's 1500 mA rather than the hard-coded 450 mA.</p>
     <pre><code><span class="del">- charge-&gt;usb_charger = USB_TYPE_USB_CHARGER;</span>
 <span class="del">- rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);</span>
 <span class="add">+ charge-&gt;usb_charger = USB_TYPE_AC_CHARGER;</span>
 <span class="add">+ rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);</span></code></pre>
-    <div class="notice good">The DTB value stays <b>1500 mA</b> before and after — what changes is whether the driver uses it. Before the fix the effective limit was a hard-coded <b>450 mA</b>.</div>
+    <div class="notice info"><b>Why it is safe:</b> no DTB changes, no replacing stock modules in <code>/lib/modules/</code>, no device-tree binary edits. Only <code>Image</code> is rebuilt; the stock module vermagic matches (<code>CONFIG_MODVERSIONS</code> off), so modules can be reused as-is.</div>
+
+    <h3>What the other two patches solve</h3>
+    <ul>
+      <li><strong>0002 fixdep CRLF:</strong> a Windows-hosted cross-compiler emits CRLF <code>.d</code> dependency files, which breaks <code>fixdep</code> parsing. The patch makes fixdep tolerate CRLF.</li>
+      <li><strong>0003 GCC13 ABI:</strong> GCC 13.2's <code>olddefconfig</code> silently enables <code>CONFIG_ARM64_PTR_AUTH</code>, <code>CONFIG_ARM64_MTE</code>, <code>CONFIG_STACKPROTECTOR_PER_TASK</code> and other options absent in the GCC 6.3 era, changing kernel ABI/code generation. Observed effects: boot-logo offset and broken WiFi. The patch disables these at Kconfig level.</li>
+    </ul>
   </section>
 
   <section class="card green">
@@ -296,19 +516,75 @@
         <tr><td>Boot logo</td><td>Working</td><td>Working</td></tr>
       </tbody>
     </table>
+    <p style="font-size:13px;margin-top:10px">Near full charge the battery enters the CV stage and the current naturally drops to a few hundred mA — that is normal. The table compares the constant-current stage.</p>
   </section>
 
   <section class="card">
-    <h2><span class="dot"></span>Quick start</h2>
-    <ol class="steps">
-      <li>Extract <code>Image</code>, <code>rk3566-miniloong.dtb</code>, <code>uInitrd</code> and <code>extlinux.conf</code> from the official dArkOS image</li>
-      <li>Set up the toolchain and sources per <code>docs/BUILD.md</code></li>
-      <li>Apply the patches under <code>patches/</code> (see <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>)</li>
-      <li>Use <code>configs/build.config</code> as <code>.config</code> — <strong>never run olddefconfig</strong></li>
-      <li>Build <code>Image</code></li>
-      <li>Use <code>scripts/deploy.sh</code> to safely replace <code>/boot/Image</code></li>
-      <li>After reboot, verify with <code>scripts/verify.sh</code></li>
-    </ol>
+    <h2><span class="dot"></span>Patch usage (complete)</h2>
+    <p>These are standard <code>diff -u</code> <strong>source patches</strong>, not a system image and not a flashable binary kernel. Apply them to the official dArkOS <code>kernel_5_10_226</code> source tree before building. The word-for-word version is <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/BUILD.md">docs/BUILD.md</a>; the standalone guide is <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>.</p>
+
+    <h3>1. What each patch does</h3>
+    <table>
+      <thead><tr><th>Patch</th><th>Purpose</th><th>Required?</th></tr></thead>
+      <tbody>
+        <tr><td><code>0001-rk817-ac-fallback.patch</code></td><td>Core fix: AC fallback reads the DTB's 1500 mA</td><td class="yes">Yes</td></tr>
+        <tr><td><code>0002-fixdep-crlf.patch</code></td><td>fixdep compatibility with CRLF <code>.d</code> files from Windows toolchains</td><td>Windows only</td></tr>
+        <tr><td><code>0003-disable-gcc13-abi-options.patch</code></td><td>Disables GCC 13 ABI options; avoids boot offset / broken WiFi</td><td>GCC 13 only</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2. Prepare the source</h3>
+    <pre><code>git clone https://github.com/christianhaitian/kernel_5_10_226.git
+<span class="cmt"># On Windows / MSYS2 a direct checkout fails on reserved name aux.c; use:</span>
+git -c core.autocrlf=false -c core.eol=lf archive HEAD | tar -x -C ../kernel_src_lf
+cd ../kernel_src_lf</code></pre>
+    <p><code>core.autocrlf=false</code> and <code>core.eol=lf</code> prevent CRLF from breaking Kconfig parsing. Note that <code>tar</code> may skip a few headers on symlink permission errors — compare against <code>git ls-tree -r --name-only HEAD</code> and restore any missing files.</p>
+
+    <h3>3. Dry run, then apply</h3>
+    <pre><code><span class="cmt"># Dry run first</span>
+patch -p1 --dry-run &lt; ../patches/0001-rk817-ac-fallback.patch
+patch -p1 --dry-run &lt; ../patches/0002-fixdep-crlf.patch
+patch -p1 --dry-run &lt; ../patches/0003-disable-gcc13-abi-options.patch
+
+<span class="cmt"># Apply in order once all pass</span>
+patch -p1 &lt; ../patches/0001-rk817-ac-fallback.patch
+patch -p1 &lt; ../patches/0002-fixdep-crlf.patch
+patch -p1 &lt; ../patches/0003-disable-gcc13-abi-options.patch</code></pre>
+    <p>If you see <code>FAILED</code> or <code>Reversed (or previously applied) patch detected</code>, the source version does not match or the patch is already applied — do not force it.</p>
+
+    <h3>4. Two must-dos after patching</h3>
+    <p><strong>Do not regenerate the config.</strong> Use the provided final config and <strong>never run <code>olddefconfig</code></strong>:</p>
+    <pre><code>cp ../configs/build.config .config
+<span class="cmt"># For a non-interactive check use syncconfig, never olddefconfig</span>
+make ARCH=arm64 CROSS_COMPILE=&lt;toolchain-bin&gt;/aarch64-none-linux-gnu- syncconfig</code></pre>
+    <p><strong>Disable dArkOS's gcc wrapper</strong> (it promotes every warning to an error and uses Python2-style syntax):</p>
+    <pre><code>[ -f scripts/gcc-wrapper.py ] &amp;&amp; mv scripts/gcc-wrapper.py scripts/gcc-wrapper.py.disabled</code></pre>
+
+    <h3>5. Build, deploy, verify</h3>
+    <pre><code><span class="cmt"># Build</span>
+make ARCH=arm64 CROSS_COMPILE=&lt;toolchain-bin&gt;/aarch64-none-linux-gnu- \
+     KCFLAGS="-Wno-error" -j8 Image
+
+<span class="cmt"># Static check: AC fallback present, USB fallback absent</span>
+strings arch/arm64/boot/Image | grep "using AC fallback"
+strings arch/arm64/boot/Image | grep "using USB fallback"   <span class="cmt"># should print nothing</span>
+
+<span class="cmt"># Deploy (MD5 checked, auto-restore on failure; no automatic reboot)</span>
+export DEVICE_HOST='&lt;user&gt;@&lt;device-ip&gt;'
+export SSH_PASSWORD='&lt;ssh-password&gt;'
+./scripts/deploy.sh ./arch/arm64/boot/Image
+
+<span class="cmt"># Verify after reboot</span>
+./scripts/verify.sh</code></pre>
+    <p>With a charger you should see <code>VBUS present without extcon charger type; using AC fallback</code> and roughly 1.08–1.20 A battery current.</p>
+
+    <h3>6. FAQ</h3>
+    <div class="faq">
+      <details><summary>Only patch 0001?</summary><p>Yes. On Linux without GCC 13, patches 0002 / 0003 can be skipped; 0001 alone delivers the fast-charge fix.</p></details>
+      <details><summary>Patch will not apply?</summary><p>Run <code>patch -p1 --dry-run</code> first; if it reports already applied, check with <code>patch -p1 -R --dry-run</code>; if the version differs, use the same commit of the official <code>kernel_5_10_226</code>.</p></details>
+      <details><summary>Was the DTB changed?</summary><p>No. The factory DTB already has <code>max_input_current = 0x5dc (1500mA)</code>; the old driver took the USB fallback (hard-coded 450 mA) and never read it. The patch only changes the driver.</p></details>
+      <details><summary>Can deployment brick the device?</summary><p><code>deploy.sh</code> first checks that the current <code>/boot/Image</code> is a known factory image, verifies MD5 after upload, and restores <code>/boot/kernel-backup/Image.orig</code> on failure. Still, keep a stock TF-card image as a last resort.</p></details>
+    </div>
   </section>
 
   <section class="card amber">
@@ -317,7 +593,7 @@
       <li>Replacing the kernel is risky: ensure <code>/boot/kernel-backup/Image.orig</code> or a stock TF-card image exists</li>
       <li>GCC 13.x <code>olddefconfig</code> silently enables ABI options absent in the GCC 6.3 era, causing boot-logo offset and broken WiFi; this repo already avoids it</li>
       <li>The stock module <code>8723ds.ko</code> needs no rebuild — vermagic matches and <code>CONFIG_MODVERSIONS</code> is off</li>
-      <li>Keep a recovery path; restore the original <code>Image</code> immediately if anything fails</li>
+      <li>The deploy script does not reboot automatically — confirm first, then reboot yourself</li>
     </ul>
   </section>
 
@@ -336,6 +612,20 @@
 </footer>
 
 <script>
+  var I18N = {
+    zh: {
+      heroSub: '把充电电流从约 200–300 mA 提升到约 1.1–1.2 A。这不是系统镜像，而是一组内核源码补丁与可复现的编译部署流程。',
+      hot: '⚡ 200–300 mA → 1.08–1.20 A',
+      badge3: '非官方项目',
+      badge4: '无需改 DTB'
+    },
+    en: {
+      heroSub: 'Raises charging current from ~200–300 mA to ~1.1–1.2 A. This is not a system image — it is a set of kernel source patches plus a reproducible build and deploy flow.',
+      hot: '⚡ 200–300 mA → 1.08–1.20 A',
+      badge3: 'Unofficial project',
+      badge4: 'No DTB change'
+    }
+  };
   function switchLang(lang){
     var zh = lang === 'zh';
     document.getElementById('panelZh').classList.toggle('active', zh);
@@ -345,6 +635,11 @@
     document.getElementById('tabZh').setAttribute('aria-selected', zh);
     document.getElementById('tabEn').setAttribute('aria-selected', !zh);
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    var t = I18N[zh ? 'zh' : 'en'];
+    document.getElementById('heroSub').textContent = t.heroSub;
+    document.getElementById('hotBadge').textContent = t.hot;
+    document.getElementById('heroBadge3').textContent = t.badge3;
+    document.getElementById('heroBadge4').textContent = t.badge4;
     try{ localStorage.setItem('pc1-lang', lang); }catch(e){}
     window.scrollTo({top:0, behavior:'smooth'});
   }
