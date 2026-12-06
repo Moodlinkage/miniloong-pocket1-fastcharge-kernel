@@ -216,7 +216,7 @@
     <ol class="steps">
       <li>从官方 dArkOS 镜像提取 <code>Image</code>、<code>rk3566-miniloong.dtb</code>、<code>uInitrd</code> 和 <code>extlinux.conf</code></li>
       <li>按 <code>docs/BUILD.md</code> 准备交叉编译环境与源码</li>
-      <li>应用 <code>patches/</code> 下的补丁</li>
+      <li>应用 <code>patches/</code> 下的补丁（用法见 <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>）</li>
       <li>用 <code>configs/build.config</code> 作为 <code>.config</code>，<strong>不要运行 olddefconfig</strong></li>
       <li>编译 <code>Image</code></li>
       <li>用 <code>scripts/deploy.sh</code> 安全替换 <code>/boot/Image</code></li>
@@ -303,7 +303,7 @@
     <ol class="steps">
       <li>Extract <code>Image</code>, <code>rk3566-miniloong.dtb</code>, <code>uInitrd</code> and <code>extlinux.conf</code> from the official dArkOS image</li>
       <li>Set up the toolchain and sources per <code>docs/BUILD.md</code></li>
-      <li>Apply the patches under <code>patches/</code></li>
+      <li>Apply the patches under <code>patches/</code> (see <a href="https://github.com/Moodlinkage/miniloong-pocket1-fastcharge-kernel/blob/main/docs/PATCH-USAGE.md">docs/PATCH-USAGE.md</a>)</li>
       <li>Use <code>configs/build.config</code> as <code>.config</code> — <strong>never run olddefconfig</strong></li>
       <li>Build <code>Image</code></li>
       <li>Use <code>scripts/deploy.sh</code> to safely replace <code>/boot/Image</code></li>
