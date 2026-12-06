@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINILOONG Pocket 1 · dArkOS 快充内核补丁 / Fast-Charge Kernel Patch</title>
+<style>
+  :root{
+    --indigo:#4f46e5; --violet:#7c3aed; --cyan:#0891b2;
+    --green:#059669; --amber:#d97706; --rose:#e11d48;
+    --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+    --bg:#f6f8fc; --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--indigo);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- HERO ---------- */
+  .hero{background:linear-gradient(135deg,#4338ca 0%,#6d28d9 45%,#0e7490 100%);
+        color:#fff;padding:52px 24px 96px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;
+        background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.18),transparent 42%),
+                   radial-gradient(circle at 15% 90%,rgba(255,255,255,.12),transparent 40%)}
+  .hero-in{max-width:920px;margin:0 auto;position:relative;z-index:1}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+        background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);
+        padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  .hero h1{font-size:32px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+  .hero h1 span{background:linear-gradient(90deg,#fde68a,#fca5a5);-webkit-background-clip:text;
+        background-clip:text;color:transparent}
+  .hero .sub{margin-top:12px;font-size:16px;color:#e0e7ff;max-width:680px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .badge{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;
+        background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}
+  .badge.hot{background:linear-gradient(90deg,#f59e0b,#e11d48);border-color:transparent}
+
+  /* ---------- LANGUAGE TABS ---------- */
+  .tabbar{position:sticky;top:14px;z-index:20;max-width:920px;margin:-58px auto 0;
+        padding:0 24px;position:sticky}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
+        border-radius:16px;padding:7px;box-shadow:0 10px 30px rgba(15,23,42,.12);width:max-content}
+  .tab{border:0;background:transparent;cursor:pointer;font-size:14px;font-weight:700;
+       color:var(--muted);padding:9px 26px;border-radius:10px;transition:.22s}
+  .tab:hover{background:#eef2ff;color:var(--indigo)}
+  .tab.active{color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));
+       box-shadow:0 4px 12px rgba(79,70,229,.35)}
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:920px;margin:30px auto 0;padding:0 24px 64px}
+  .panel{display:none;animation:fade .3s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:24px 26px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,.04);
+        border-top:4px solid var(--indigo)}
+  .card.violet{border-top-color:var(--violet)}
+  .card.cyan{border-top-color:var(--cyan)}
+  .card.green{border-top-color:var(--green)}
+  .card.amber{border-top-color:var(--amber)}
+  .card.rose{border-top-color:var(--rose)}
+  .card h2{font-size:19px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:3px;background:var(--indigo);flex:none}
+  .violet .dot{background:var(--violet)} .cyan .dot{background:var(--cyan)}
+  .green .dot{background:var(--green)} .amber .dot{background:var(--amber)}
+  .rose .dot{background:var(--rose)}
+  .card p{margin:8px 0;color:var(--muted)}
+  .card ul{margin:8px 0 8px 4px;list-style:none}
+  .card li{position:relative;padding-left:22px;margin:7px 0;color:var(--muted)}
+  .card li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;
+       border-radius:50%;background:var(--cyan)}
+  strong{color:var(--ink)}
+
+  /* stat blocks */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+  .stat{border-radius:14px;padding:18px;color:#fff;position:relative;overflow:hidden}
+  .stat small{display:block;font-size:12px;opacity:.85;margin-bottom:6px}
+  .stat b{font-size:22px;font-weight:800}
+  .stat.s1{background:linear-gradient(135deg,#0f766e,#0891b2)}
+  .stat.s2{background:linear-gradient(135deg,#be123c,#e11d48)}
+  .stat.s3{background:linear-gradient(135deg,#4338ca,#7c3aed)}
+  .stat.s4{background:linear-gradient(135deg,#b45309,#f59e0b)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;border-radius:12px;overflow:hidden}
+  th{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;text-align:left;
+     padding:11px 14px;font-weight:700}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:nth-child(even){background:#f8fafc}
+  .up{color:var(--green);font-weight:700}
+  .flat{color:var(--cyan);font-weight:700}
+
+  /* code */
+  pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow-x:auto;
+      font-size:13px;line-height:1.65;margin:12px 0}
+  code{font-family:"SF Mono",Consolas,"Liberation Mono",monospace}
+  .cmt{color:#94a3b8} .add{color:#4ade80} .del{color:#f87171}
+
+  /* steps */
+  .steps{counter-reset:s;list-style:none;margin:10px 0}
+  .steps li{counter-increment:s;position:relative;padding-left:44px;margin:12px 0;color:var(--muted)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;
+      border-radius:9px;background:linear-gradient(135deg,var(--indigo),var(--violet));
+      color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps li::after{content:none}
+
+  /* notice */
+  .notice{border-left:4px solid var(--amber);background:#fffbeb;border-radius:0 12px 12px 0;
+      padding:14px 18px;margin:10px 0;color:#92400e;font-size:14px}
+  .notice.good{border-color:var(--green);background:#ecfdf5;color:#065f46}
+  .notice b{color:inherit}
+
+  /* source links */
+  .src{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .src a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+      background:#fbfdff;transition:.2s}
+  .src a:hover{border-color:var(--indigo);box-shadow:0 4px 14px rgba(79,70,229,.1);text-decoration:none;
+      transform:translateY(-2px)}
+  .src b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+  .src span{font-size:12px;color:var(--muted);word-break:break-all}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 24px 44px;
+      border-top:1px solid var(--line);margin-top:20px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;
+      background:#eef2ff;color:var(--indigo);margin:0 3px}
+
+  @media(max-width:600px){.hero h1{font-size:25px}.tabbar{margin-top:-46px}.card{padding:20px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">RK3566 + RK817 · Kernel 5.10.226</div>
+    <h1>MINILOONG Pocket 1 · <span>dArkOS 快充内核补丁</span></h1>
+    <p class="sub" id="heroSub">把充电电流从约 200–300 mA 提升到约 1.1–1.2 A。这不是系统镜像，而是一组内核源码补丁与可复现的编译部署流程。</p>
+    <div class="badges">
+      <span class="badge hot" id="hotBadge">⚡ 200–300 mA → 1.08–1.20 A</span>
+      <span class="badge">GPL-2.0</span>
+      <span class="badge">非官方项目</span>
+      <span class="badge">无需改 DTB</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" id="tabZh" role="tab" aria-selected="true" onclick="switchLang('zh')">中文</button>
+    <button class="tab" id="tabEn" role="tab" aria-selected="false" onclick="switchLang('en')">English</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ==================== 中文 ==================== -->
+<div class="panel active" id="panelZh">
+
+  <section class="card violet">
+    <h2><span class="dot"></span>系统版本与来源</h2>
+    <p>本项目针对的是 <strong>dArkOS MINILOONG trixie 11182026</strong>。dArkOS 是基于 Debian 的 ArkOS 分支，由 <strong>christianhaitian</strong> 维护，面向 RK3326 / RK3566 掌机。内核版本 <strong>5.10.226</strong>。</p>
+    <div class="src">
+      <a href="https://github.com/christianhaitian/dArkOS" target="_blank" rel="noopener">
+        <b>dArkOS 官方仓库 ↗</b><span>github.com/christianhaitian/dArkOS</span></a>
+      <a href="https://github.com/christianhaitian/dArkOS/releases/tag/v11172026" target="_blank" rel="noopener">
+        <b>镜像发布页 v11172026 ↗</b><span>含 dArkOS_MINILOONG_trixie_11182026.img.7z.001/.002</span></a>
+      <a href="https://github.com/christianhaitian/kernel_5_10_226" target="_blank" rel="noopener">
+        <b>内核源码 5.10.226 ↗</b><span>github.com/christianhaitian/kernel_5_10_226</span></a>
+    </div>
+    <div class="notice">其他 dArkOS 版本或机型请先比对 <code>/proc/config.gz</code> 与 DTB，不要直接套用。本仓库不分发任何厂商镜像、二进制内核或专有模块。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span>适用条件</h2>
+    <ul>
+      <li>设备：<strong>MINILOONG Pocket 1</strong>（RK3566 + RK817）</li>
+      <li>系统：dArkOS MINILOONG trixie 11182026（或内核配置相近的 5.10.226）</li>
+      <li>内核：5.10.226，aarch64</li>
+      <li>不需要修改 DTB，不需要替换 <code>/lib/modules/</code> 下的原厂模块</li>
+    </ul>
+  </section>
+
+  <section class="card cyan">
+    <h2><span class="dot"></span>原理</h2>
+    <p>RK817 驱动检测到 VBUS，但 USB PHY 没有提供 SDP/DCP/CDP 分类时，会走 <code>USB fallback</code>，硬编码按 <strong>450 mA</strong> 充电。原厂 DTB 里其实已有 <code>max_input_current = 1500 mA</code>（<code>0x5dc</code>），但该分支未使用它。补丁把 fallback 改为 <code>USB_TYPE_AC_CHARGER</code>，从而读到 DTB 的 1500 mA。</p>
+    <pre><code><span class="del">- charge-&gt;usb_charger = USB_TYPE_USB_CHARGER;</span>
+<span class="del">- rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);</span>
+<span class="add">+ charge-&gt;usb_charger = USB_TYPE_AC_CHARGER;</span>
+<span class="add">+ rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);</span></code></pre>
+    <div class="notice good">DTB 数值前后都是 <b>1500 mA</b>，变化的是它被不被驱动采用；改造前实际限流是写死的 <b>450 mA</b>。</div>
+  </section>
+
+  <section class="card green">
+    <h2><span class="dot"></span>实测结果</h2>
+    <div class="stats">
+      <div class="stat s1"><small>改造前充电电流</small><b>200–300 mA</b></div>
+      <div class="stat s2"><small>改造后充电电流</small><b>1.08–1.20 A</b></div>
+      <div class="stat s3"><small>DTB 输入限流</small><b>1500 mA</b></div>
+      <div class="stat s4"><small>提升倍数</small><b>约 4×</b></div>
+    </div>
+    <table>
+      <thead><tr><th>项目</th><th>改造前</th><th>改造后</th></tr></thead>
+      <tbody>
+        <tr><td>电池充电电流</td><td>约 200–300 mA</td><td class="up">约 1.08–1.20 A</td></tr>
+        <tr><td>DTB max_input_current</td><td>1500 mA（未生效）</td><td class="flat">1500 mA（生效）</td></tr>
+        <tr><td>WiFi / SSH</td><td>正常</td><td>正常</td></tr>
+        <tr><td>开机画面</td><td>正常</td><td>正常</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span>快速开始</h2>
+    <ol class="steps">
+      <li>从官方 dArkOS 镜像提取 <code>Image</code>、<code>rk3566-miniloong.dtb</code>、<code>uInitrd</code> 和 <code>extlinux.conf</code></li>
+      <li>按 <code>docs/BUILD.md</code> 准备交叉编译环境与源码</li>
+      <li>应用 <code>patches/</code> 下的补丁</li>
+      <li>用 <code>configs/build.config</code> 作为 <code>.config</code>，<strong>不要运行 olddefconfig</strong></li>
+      <li>编译 <code>Image</code></li>
+      <li>用 <code>scripts/deploy.sh</code> 安全替换 <code>/boot/Image</code></li>
+      <li>重启后用 <code>scripts/verify.sh</code> 验证</li>
+    </ol>
+  </section>
+
+  <section class="card amber">
+    <h2><span class="dot"></span>重要提醒</h2>
+    <ul>
+      <li>替换内核有风险：确认设备上有 <code>/boot/kernel-backup/Image.orig</code> 或 TF 卡原版镜像</li>
+      <li>GCC 13.x 的 <code>olddefconfig</code> 会静默开启 GCC 6.3 时代不存在的 ABI 选项，导致开机画面偏移、WiFi 失效；本仓库已规避</li>
+      <li>原厂模块 <code>8723ds.ko</code> 不需要重编，vermagic 一致且 <code>CONFIG_MODVERSIONS</code> 关闭</li>
+      <li>保留恢复手段，出问题立即写回原版 <code>Image</code></li>
+    </ul>
+  </section>
+
+  <section class="card rose">
+    <h2><span class="dot"></span>许可与声明</h2>
+    <p>内核补丁 <span class="pill">GPL-2.0</span> 文档 <span class="pill">CC BY-SA 4.0</span></p>
+    <p>本项目与 MINILOONG、dArkOS 官方无关，不分发厂商镜像、二进制内核或专有模块；用户需自行从官方渠道获取 dArkOS 镜像及启动文件。</p>
+  </section>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+<div class="panel" id="panelEn">
+
+  <section class="card violet">
+    <h2><span class="dot"></span>OS version &amp; source</h2>
+    <p>This project targets <strong>dArkOS MINILOONG trixie 11182026</strong>. dArkOS is a Debian-based fork of ArkOS maintained by <strong>christianhaitian</strong> for RK3326 / RK3566 handhelds. Kernel version <strong>5.10.226</strong>.</p>
+    <div class="src">
+      <a href="https://github.com/christianhaitian/dArkOS" target="_blank" rel="noopener">
+        <b>dArkOS repository ↗</b><span>github.com/christianhaitian/dArkOS</span></a>
+      <a href="https://github.com/christianhaitian/dArkOS/releases/tag/v11172026" target="_blank" rel="noopener">
+        <b>Image release v11172026 ↗</b><span>contains dArkOS_MINILOONG_trixie_11182026.img.7z.001/.002</span></a>
+      <a href="https://github.com/christianhaitian/kernel_5_10_226" target="_blank" rel="noopener">
+        <b>Kernel source 5.10.226 ↗</b><span>github.com/christianhaitian/kernel_5_10_226</span></a>
+    </div>
+    <div class="notice">For other dArkOS versions or devices, compare <code>/proc/config.gz</code> and the DTB first. This repo distributes no vendor images, binary kernels or proprietary modules.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span>Compatibility</h2>
+    <ul>
+      <li>Device: <strong>MINILOONG Pocket 1</strong> (RK3566 + RK817)</li>
+      <li>OS: dArkOS MINILOONG trixie 11182026 (or a 5.10.226 build with a similar config)</li>
+      <li>Kernel: 5.10.226, aarch64</li>
+      <li>No DTB changes needed; do not replace stock modules under <code>/lib/modules/</code></li>
+    </ul>
+  </section>
+
+  <section class="card cyan">
+    <h2><span class="dot"></span>How it works</h2>
+    <p>The RK817 driver detects VBUS, but when the USB PHY reports no SDP/DCP/CDP type it falls back to <code>USB fallback</code> and hard-codes <strong>450 mA</strong>. The factory DTB already declares <code>max_input_current = 1500 mA</code> (<code>0x5dc</code>), but that path never uses it. The patch switches the fallback to <code>USB_TYPE_AC_CHARGER</code> so the 1500 mA DTB value is read.</p>
+    <pre><code><span class="del">- charge-&gt;usb_charger = USB_TYPE_USB_CHARGER;</span>
+<span class="del">- rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);</span>
+<span class="add">+ charge-&gt;usb_charger = USB_TYPE_AC_CHARGER;</span>
+<span class="add">+ rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);</span></code></pre>
+    <div class="notice good">The DTB value stays <b>1500 mA</b> before and after — what changes is whether the driver uses it. Before the fix the effective limit was a hard-coded <b>450 mA</b>.</div>
+  </section>
+
+  <section class="card green">
+    <h2><span class="dot"></span>Measured results</h2>
+    <div class="stats">
+      <div class="stat s1"><small>Current before</small><b>200–300 mA</b></div>
+      <div class="stat s2"><small>Current after</small><b>1.08–1.20 A</b></div>
+      <div class="stat s3"><small>DTB input limit</small><b>1500 mA</b></div>
+      <div class="stat s4"><small>Improvement</small><b>~4×</b></div>
+    </div>
+    <table>
+      <thead><tr><th>Item</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Battery charge current</td><td>~200–300 mA</td><td class="up">~1.08–1.20 A</td></tr>
+        <tr><td>DTB max_input_current</td><td>1500 mA (unused)</td><td class="flat">1500 mA (active)</td></tr>
+        <tr><td>WiFi / SSH</td><td>Working</td><td>Working</td></tr>
+        <tr><td>Boot logo</td><td>Working</td><td>Working</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot"></span>Quick start</h2>
+    <ol class="steps">
+      <li>Extract <code>Image</code>, <code>rk3566-miniloong.dtb</code>, <code>uInitrd</code> and <code>extlinux.conf</code> from the official dArkOS image</li>
+      <li>Set up the toolchain and sources per <code>docs/BUILD.md</code></li>
+      <li>Apply the patches under <code>patches/</code></li>
+      <li>Use <code>configs/build.config</code> as <code>.config</code> — <strong>never run olddefconfig</strong></li>
+      <li>Build <code>Image</code></li>
+      <li>Use <code>scripts/deploy.sh</code> to safely replace <code>/boot/Image</code></li>
+      <li>After reboot, verify with <code>scripts/verify.sh</code></li>
+    </ol>
+  </section>
+
+  <section class="card amber">
+    <h2><span class="dot"></span>Important notes</h2>
+    <ul>
+      <li>Replacing the kernel is risky: ensure <code>/boot/kernel-backup/Image.orig</code> or a stock TF-card image exists</li>
+      <li>GCC 13.x <code>olddefconfig</code> silently enables ABI options absent in the GCC 6.3 era, causing boot-logo offset and broken WiFi; this repo already avoids it</li>
+      <li>The stock module <code>8723ds.ko</code> needs no rebuild — vermagic matches and <code>CONFIG_MODVERSIONS</code> is off</li>
+      <li>Keep a recovery path; restore the original <code>Image</code> immediately if anything fails</li>
+    </ul>
+  </section>
+
+  <section class="card rose">
+    <h2><span class="dot"></span>License &amp; disclaimer</h2>
+    <p>Kernel patches <span class="pill">GPL-2.0</span> Documentation <span class="pill">CC BY-SA 4.0</span></p>
+    <p>Not affiliated with MINILOONG or dArkOS. No vendor images, binary kernels or proprietary modules are distributed; obtain the dArkOS image and boot files from official channels.</p>
+  </section>
+
+</div>
+
+</main>
+
+<footer>
+  MINILOONG Pocket 1 Fast-Charge Kernel Patch · <span class="pill">Community project</span>
+</footer>
+
+<script>
+  function switchLang(lang){
+    var zh = lang === 'zh';
+    document.getElementById('panelZh').classList.toggle('active', zh);
+    document.getElementById('panelEn').classList.toggle('active', !zh);
+    document.getElementById('tabZh').classList.toggle('active', zh);
+    document.getElementById('tabEn').classList.toggle('active', !zh);
+    document.getElementById('tabZh').setAttribute('aria-selected', zh);
+    document.getElementById('tabEn').setAttribute('aria-selected', !zh);
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    try{ localStorage.setItem('pc1-lang', lang); }catch(e){}
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  (function(){
+    try{
+      var saved = localStorage.getItem('pc1-lang');
+      if(saved === 'en') switchLang('en');
+    }catch(e){}
+  })();
+</script>
+
+</body>
+</html>
