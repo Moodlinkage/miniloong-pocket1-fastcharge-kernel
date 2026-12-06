@@ -1,0 +1,22 @@
+--- a/scripts/basic/fixdep.c
++++ b/scripts/basic/fixdep.c
+@@ -311,8 +311,8 @@
+ 	void *buf;
+ 
+ 	while (1) {
+-		/* Skip any "white space" */
+-		while (*m == ' ' || *m == '\\' || *m == '\n')
++		/* Skip any "white space" (include CR for Windows-hosted cross compilers) */
++		while (*m == ' ' || *m == '\\' || *m == '\n' || *m == '\r')
+ 			m++;
+ 
+ 		if (!*m)
+@@ -320,7 +320,7 @@
+ 
+ 		/* Find next "white space" */
+ 		p = m;
+-		while (*p && *p != ' ' && *p != '\\' && *p != '\n')
++		while (*p && *p != ' ' && *p != '\\' && *p != '\n' && *p != '\r')
+ 			p++;
+ 		is_last = (*p == '\0');
+ 		/* Is the token we found a target name? */
