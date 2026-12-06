@@ -9,13 +9,6 @@ This is **not** a full dArkOS image, nor a flashable "system patch pack". It is 
 
 ---
 
-## 中文 / English
-
-本文件先给出中文版，随后是英文版，内容一一对应。
-This file presents the Chinese version first, followed by the corresponding English version.
-
----
-
 # 中文版
 
 ## 适用条件
