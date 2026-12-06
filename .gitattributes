@@ -1,0 +1,14 @@
+# 让 GitHub Linguist 正确识别项目语言构成
+# Tell GitHub Linguist the real language mix of this project.
+
+# 核心是 C 内核源码补丁，按 C 统计（内容是 C / Kconfig 源码）
+# Core deliverables are C kernel source patches.
+*.patch linguist-language=C
+
+# 内核配置由设备提取或生成，不计入主要语言统计
+# Kernel configs are extracted/generated, not hand-written source.
+configs/*.config linguist-generated=true
+
+# 文档不计入语言统计
+# Docs are not counted as source languages.
+*.md linguist-documentation=true
