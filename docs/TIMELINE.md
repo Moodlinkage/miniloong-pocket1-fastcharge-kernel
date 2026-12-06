@@ -1,4 +1,11 @@
-# MINILOONG Pocket 1 / dArkOS 内核编译与快充改造记录
+# MINILOONG Pocket 1 / dArkOS 内核编译与快充改造记录 / Kernel Build & Fast-Charge Timeline
+
+本文件先给出中文版，随后是英文版，章节一一对应。
+This file presents the Chinese version first, followed by the corresponding English version.
+
+---
+
+# 中文版
 
 > 时间范围：2026-12-05 20:17 — 2026-12-06 10:25（GMT+8）  
 > 设备：MINILOONG Pocket 1，SSH `<user>@<device-ip>`  
@@ -479,3 +486,485 @@ temp = 18.8 °C
 3. **用户观察到的“开机第一画面偏移”是最有价值的线索**，直接把排查方向从 WiFi 模块引到了内核 ABI。
 4. Windows 下编译 Linux 内核的主要麻烦不是代码，而是 CRLF、保留文件名、符号链接、缺 Unix 工具这些环境问题。
 5. 真正解决充电慢的代码只有一行，剩下十几个小时全花在让编译器别引入原厂没有的特性上。
+
+---
+
+# English Version
+
+> Time range: 2026-12-05 20:17 — 2026-12-06 10:25 (GMT+8)  
+> Device: MINILOONG Pocket 1, SSH `<user>@<device-ip>`  
+> Kernel: dArkOS 5.10.226, aarch64  
+> Note: timestamps below are based on workspace file mtimes, accurate to the minute; some events are only recorded as a time range.
+
+---
+
+## 0. Result in one sentence
+
+Changed the RK817 charger fallback when no extcon charger type is reported from `USB_TYPE_USB_CHARGER` (450 mA) to `USB_TYPE_AC_CHARGER` (uses the DTB's 1500 mA); disabled ABI options new to GCC 13.2 that did not exist in the GCC 6.3 era, and successfully deployed. Measured battery charge current improved from ~200–300 mA to **1.08–1.20 A**.
+
+---
+
+## 1. Timeline overview
+
+| Time | Event | Evidence |
+|---|---|---|
+| 12-05 20:17 | Started the charging work; wrote the DTB current-limit script | `patch_dtb.sh` mtime |
+| 12-05 20:30 | Started editing the kernel driver `rk817_charger.c` | `rk817_charger.c` mtime |
+| 12-05 20:59 | Cross-toolchain directory created | `toolchain/` mtime |
+| 12-05 21:03 | Kernel source repo cloned | `kernel_5_10_226/` mtime |
+| 12-05 21:25 | First build log produced | `build.log` mtime |
+| 12-05 21:36–23:41 | Seven consecutive rounds of troubleshooting builds | `build2.log` — `build8.log` |
+| 12-05 22:41 | Build script finalized | `build_kernel.sh` mtime |
+| 12-05 23:41 | Deployable patched kernel obtained (MD5 `faa1c944…`) | `build8.log` |
+| 12-06 00:13 | Module rebuild attempt failed | `build_modules.log` |
+| 12-06 00:44 | Factory `/proc/config.gz` pulled from the handheld | `factory_info/config.gz` |
+| 12-06 09:22–09:51 | Final kernel rebuilt with the corrected config | `build_final.log`, 29m15s |
+| 12-06 09:51 | Final Image produced, MD5 `8a17387c…` | `kernel_src_lf/arch/arm64/boot/Image` |
+| 12-06 10:12 | SSH connected; confirmed the stock kernel was still installed | SSH session |
+| 12-06 10:13 | Deploy script fixed (insufficient `/boot` space) | `deploy_fixed_kernel.sh` |
+| 12-06 10:15 | Deploy, reboot, verify completed; measured with charger plugged in | SSH session and sampling |
+| 12-06 10:24 | Current rechecked; ~660 mA at the end of the CV stage | SSH session |
+
+---
+
+## 2. Environment setup (12-05 20:30 — 20:59)
+
+### 2.1 MSYS2 environment
+
+Use the MSYS2 login shell:
+
+```bash
+/c/msys64/usr/bin/bash.exe -lc ...
+```
+
+The login shell is mandatory; otherwise `gcc` has an empty include path and cannot even find `sys/types.h`.
+
+Packages installed:
+
+```bash
+pacman -S make bc rsync bison flex dtc gcc perl diffutils
+```
+
+- `perl`: generates `lib/oid_registry_data.c`
+- `diffutils`: provides `cmp`, needed by the kallsyms consistency check
+- `dtc`: device tree compiler
+
+### 2.2 Cross-compiler
+
+Initially `winget` installed `arm-none-eabi`, a bare-metal toolchain that cannot build a Linux kernel. Switched to Arm's official AArch64 Linux toolchain:
+
+```text
+arm-gnu-toolchain-13.2.Rel1-mingw-w64-i686-aarch64-none-linux-gnu.zip
+```
+
+Path:
+
+```text
+toolchain/arm-gnu-toolchain-13.2.Rel1-mingw-w64-i686-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-gcc.exe
+```
+
+Version:
+
+```text
+aarch64-none-linux-gnu-gcc.exe (Arm GNU Toolchain 13.2.rel1 (Build arm-13.7)) 13.2.1 20231009
+```
+
+### 2.3 Proxy download
+
+The default proxy `<default-proxy>` managed only ~23 KB/s; switching to the user's own proxy `<your-proxy>:<port>` gave ~853 KB/s:
+
+```bash
+curl --proxy http://<your-proxy>:<port> ...
+git -c http.proxy=http://<your-proxy>:<port> \
+    -c https.proxy=http://<your-proxy>:<port> clone ...
+```
+
+---
+
+## 3. Getting and preparing the source (12-05 21:03 — 21:25)
+
+Source repo:
+
+```text
+https://github.com/christianhaitian/kernel_5_10_226.git (master)
+```
+
+### 3.1 Windows reserved filename problem
+
+A direct `git clone` fails:
+
+```text
+error: invalid path 'drivers/gpu/drm/nouveau/nvkm/subdev/i2c/aux.c'
+```
+
+`aux` is a Windows reserved device name. Use `git archive` instead:
+
+```bash
+git -c core.autocrlf=false -c core.eol=lf archive HEAD | tar -x
+```
+
+Export to `kernel_src_lf/`. `core.autocrlf=false` and `core.eol=lf` avoid CRLF breaking Kconfig parsing.
+
+### 3.2 Missing files
+
+`tar` exits early on symlink permission problems and missed 41 files. `sync_missing.py` compared the git object tree with files on disk and restored the missing ones; `linux-event-codes.h` is a symlink and was handled separately.
+
+---
+
+## 4. Config source and final config (12-05 21:25; 12-06 00:44)
+
+### 4.1 Factory config
+
+Pulled from the handheld:
+
+```bash
+ssh <user>@<device-ip> "cat /proc/config.gz" > factory_info/config.gz
+gzip -dc factory_info/config.gz > factory_info/config
+```
+
+The factory config has 7229 lines; compiler info:
+
+```text
+aarch64-linux-gnu-gcc (Linaro GCC 6.3-2017.05) 6.3.1 20170404
+GNU ld (Linaro_Binutils-2017.05) 2.27.0.20161019
+```
+
+### 4.2 The `olddefconfig` trap
+
+The first time `olddefconfig` was run with GCC 13.2, the config grew from 7229 to 7260 lines and silently enabled six options that did not exist in the GCC 6.3 era:
+
+```text
+CONFIG_ARM64_PTR_AUTH
+CONFIG_ARM64_MTE
+CONFIG_ARM64_TLB_RANGE
+CONFIG_STACKPROTECTOR_PER_TASK
+CONFIG_DYNAMIC_FTRACE_WITH_REGS
+CONFIG_FTRACE_MCOUNT_USE_PATCHABLE_FUNCTION_ENTRY
+```
+
+The factory build uses:
+
+```text
+CONFIG_FTRACE_MCOUNT_USE_RECORDMCOUNT=y
+```
+
+These options change the ABI / code generation (PAC pointer authentication, MTE memory tagging, stack-protector TLS layout, ftrace instrumentation) and were the true root cause of the two failed deployments.
+
+### 4.3 Final config strategy
+
+`olddefconfig` was not used again. Instead:
+
+1. Used `.config.gcc13_backup` (the complete 7260-line config) as the base
+2. Explicitly disabled the six options above
+3. Ran only `syncconfig` for validation, with no errors
+4. Confirmed:
+
+```text
+CONFIG_FTRACE_MCOUNT_USE_RECORDMCOUNT=y
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_MODVERSIONS is not set
+```
+
+---
+
+## 5. Code changes
+
+### 5.1 Core fast-charge patch (12-05 20:30)
+
+File: `kernel_src_lf/drivers/power/supply/rk817_charger.c`
+
+Original logic:
+
+```c
+charge->usb_charger = USB_TYPE_USB_CHARGER;
+rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);
+```
+
+After the change:
+
+```c
+charge->usb_charger = USB_TYPE_AC_CHARGER;
+rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);
+```
+
+Rationale: when RK817 detects VBUS but no extcon charger type, the original path uses USB fallback with a hard-coded 450 mA; AC fallback uses the DTB's `max_input_current=1500mA`.
+
+### 5.2 Windows build compatibility patch (12-05 21:25 — 22:41)
+
+**fixdep.c**
+
+The Windows-hosted cross-compiler emits CRLF `.d` files; stock fixdep does not understand `\r` and reports:
+
+```text
+fixdep: error opening file: \r: No such file or directory
+```
+
+Treat `\r` as whitespace in `parse_dep_file()`:
+
+```c
+while (*m == ' ' || *m == '\\' || *m == '\n' || *m == '\r')
+    m++;
+```
+
+**gcc-wrapper.py**
+
+dArkOS ships `scripts/gcc-wrapper.py`, which promotes warnings to errors and uses Python2-style syntax. Renaming it to `gcc-wrapper.py.disabled` keeps the Makefile wildcard from finding it, so plain `CROSS_COMPILE gcc` is used.
+
+### 5.3 ABI fix (12-06 00:44 — 09:51)
+
+Kconfig was edited at source level to prevent GCC 13 from re-enabling the harmful options:
+
+- `arch/arm64/Kconfig`:
+
+```kconfig
+config STACKPROTECTOR_PER_TASK
+    def_bool n
+    depends on STACKPROTECTOR && CC_HAVE_STACKPROTECTOR_SYSREG
+```
+
+- `kernel/trace/Kconfig`:
+
+```kconfig
+config DYNAMIC_FTRACE_WITH_REGS
+    def_bool n
+    depends on DYNAMIC_FTRACE
+    depends on HAVE_DYNAMIC_FTRACE_WITH_REGS
+
+config FTRACE_MCOUNT_USE_PATCHABLE_FUNCTION_ENTRY
+    bool
+    depends on CC_IS_CLANG
+    depends on FTRACE_MCOUNT_RECORD
+```
+
+---
+
+## 6. Build process (12-05 21:25 — 23:41; 12-06 09:22 — 09:51)
+
+### 6.1 Final build command
+
+The `build` branch of `build_kernel.sh`:
+
+```bash
+SRC=<workspace>/kernel_src_lf
+TC=<workspace>/toolchain/arm-gnu-toolchain-13.2.Rel1-mingw-w64-i686-aarch64-none-linux-gnu/bin
+
+cd "$SRC"
+
+make ARCH=arm64 CROSS_COMPILE="$TC/aarch64-none-linux-gnu-" \
+     KCFLAGS="-Wno-error" -j8 Image
+```
+
+`KCFLAGS="-Wno-error"` downgrades the new warnings GCC 13 emits compared with GCC 6.3, so old code is not aborted by `-Werror`.
+
+### 6.2 Build stages
+
+1. `prepare` / `scripts`: generate host tools such as fixdep and asn1_compiler
+2. asn1 generation: racy under parallel builds, so pre-generate `rsapubkey.asn1.c/.h`, `rsaprivkey.asn1.c/.h`, `sm2signature.asn1.c/.h`, `ecrdsa_params.asn1.c/.h`, `ecrdsa_pub_key.asn1.c/.h`
+3. Compile subsystems and link `vmlinux`
+4. kallsyms in two rounds: `LD .tmp_vmlinux.kallsyms1` → `KSYMS` → `AS` → `LD .tmp_vmlinux.kallsyms2` → `LD vmlinux`
+5. `SORTTAB vmlinux`
+6. `SYSMAP System.map`
+7. `OBJCOPY arch/arm64/boot/Image`
+
+End of `build_final.log`:
+
+```text
+LD      vmlinux
+SORTTAB vmlinux
+SYSMAP  System.map
+OBJCOPY arch/arm64/boot/Image
+```
+
+### 6.3 Errors and fixes
+
+| Time | Error | Cause | Fix |
+|---|---|---|---|
+| 21:25 | `aux.c` checkout failed | Windows reserved device name | `git archive` |
+| 21:25 | Kconfig does not accept `\r` | CRLF | Re-export an LF source tree |
+| 21:36 | `fixdep: \r: No such file` | Cross-compiler emits CRLF `.d` | Patch fixdep.c |
+| 21:39 | `as-version.sh` failed | gcc-wrapper / MSYS2 argument conversion | Disable wrapper; do not set `MSYS2_ARG_CONV_EXCL` |
+| 21:45 | GCC 13 warnings became errors | `-Werror` | `KCFLAGS="-Wno-error"` |
+| 22:09 | Missing `crypto/rsapubkey.asn1.c` | Parallel race | Pre-generate asn1 files |
+| 22:41 | `perl: not found` | Missing package | `pacman -S perl` |
+| 23:27 | `cmp: not found` / kallsyms mismatch | Missing diffutils | `pacman -S diffutils` |
+| 23:41 | 41 headers missing | tar exited on a symlink | Restore with `sync_missing.py` |
+
+---
+
+## 7. Module rebuild attempt (12-06 00:13)
+
+Commands:
+
+```bash
+make ARCH=arm64 CROSS_COMPILE="$TC/aarch64-none-linux-gnu-" \
+     KCFLAGS="-Wno-error" -j8 modules
+make ... modules_install INSTALL_MOD_PATH="$STAGING"
+```
+
+Failure:
+
+```text
+drivers/net/wireless/rockchip_wlan/rtl8723ds/hal/hal_btcoex.c:143:1:
+error: unknown type name 'BTC_OFFLOAD'
+drivers/net/wireless/rockchip_wlan/rtl8723ds/hal/hal_btcoex.c:205:18:
+error: 'COMP_MAX' undeclared
+```
+
+Cause: with `CONFIG_BT_COEXIST=y`, a code path is reached whose definitions are missing under MSYS2; the factory GCC 6.3 build compiles it fine.
+
+It was later confirmed that no module rebuild is needed:
+
+- Factory module vermagic: `5.10.226 SMP mod_unload aarch64`
+- New kernel vermagic matches
+- `CONFIG_MODVERSIONS` is disabled
+- 190 dependency symbols extracted from `8723ds.ko`; compared with the new kernel's exported symbols, only `__stack_chk_guard` and `_mcount` were missing, neither a real kernel dependency
+
+So in the end only `Image` was replaced and the factory modules were kept.
+
+---
+
+## 8. Two failed deployments and recovery (12-05 23:41 — 12-06 00:44)
+
+The Image used in the first two deployments:
+
+```text
+MD5: faa1c94457db0aac57be4a90f8a36da7
+```
+
+All static checks passed: matching vermagic, MODVERSIONS disabled, feature config mistakenly judged identical, matching module dependency symbols.
+
+But after deployment:
+
+- WiFi could not scan or be enabled
+- SSH dropped
+- The first boot logo was offset (observed by the user)
+
+Both times the stock kernel was restored via TF card:
+
+```text
+/boot/kernel-backup/Image.orig
+MD5: b8f195da2cf2d9681b1126def4a7f41a
+```
+
+**Root cause confirmed**: after pulling the factory `/proc/config.gz` and comparing line by line, the six ABI options listed in section 4.2 that GCC 13's `olddefconfig` enabled automatically were found. The logo offset was the key clue — only Image was replaced, not the DTB; with the same DTB, a new Image produced an offset logo, so the problem lay in the Image's ABI/code generation itself.
+
+---
+
+## 9. Final deployment and verification (12-06 10:12 — 10:25)
+
+### 9.1 Pre-deploy check
+
+After SSH connected:
+
+```text
+/boot/Image                = b8f195da2cf2d9681b1126def4a7f41a
+/boot/kernel-backup/Image.orig = b8f195da2cf2d9681b1126def4a7f41a
+```
+
+### 9.2 A snag during deployment
+
+`deploy_fixed_kernel.sh` initially wanted to make another backup, `Image.pre-fixed`, under `/boot`, but the `/boot` partition is only 98 MB and nearly full:
+
+```text
+cp: error copying '/boot/Image' to '/boot/kernel-backup/Image.pre-fixed':
+No space left on device
+```
+
+Handling:
+
+1. Deleted the incomplete 9.3 MB fragment
+2. Updated the script to rely on the existing `Image.orig` instead of copying again
+
+### 9.3 Deployment result
+
+```text
+DEPLOY_OK md5=8a17387ceae8a5636c5577c0c63ed855
+```
+
+Verification after reboot:
+
+```text
+Linux miniloong 5.10.226 #3 SMP Sun Dec 6 09:50:26 CST 2026 aarch64
+8a17387ceae8a5636c5577c0c63ed855  /boot/Image
+```
+
+- `8723ds` module loaded
+- `wlan0` UP
+- 19 APs found
+- SSH stable
+- No `version magic` / `Unknown symbol` / module probe failure logs
+
+### 9.4 Charging measurement
+
+dmesg after plugging in the charger:
+
+```text
+[   60.564705] rk817-charger rk817-charger: charger detect: plugin=1 usb=0 sdp=0 dcp=0 cdp=0
+[   60.565693] rk817-charger rk817-charger: VBUS present without extcon charger type; using AC fallback
+```
+
+30-second current sampling:
+
+```text
+10:15:24 1202000 uA
+10:15:26 1110000 uA
+...
+10:15:52 1084000 uA
+```
+
+That is **1.08–1.20 A**, about 4× the pre-fix current.
+
+At 10:24 the battery was at 99%, in the final CV stage:
+
+```text
+current ≈ 651–665 mA
+voltage ≈ 4.234–4.248 V
+temp = 18.8 °C
+```
+
+This is normal current tapering, not a current-limit problem.
+
+---
+
+## 10. Final state
+
+| Item | State |
+|---|---|
+| Kernel | Fixed `5.10.226 #3`, MD5 `8a17387ceae8a5636c5577c0c63ed855` |
+| Stock kernel backup | `/boot/kernel-backup/Image.orig`, MD5 `b8f195da2cf2d9681b1126def4a7f41a` |
+| DTB | Stock, unchanged: `max_input_current=0x5dc (1500mA)`, `max_chrg_current=0x7d0 (2000mA)` |
+| Modules | Factory `/lib/modules/5.10.226/`, not replaced |
+| WiFi | Working, 19 APs found |
+| SSH | Working |
+| Charging current | Peak 1.08–1.20 A |
+| User decision | Do not raise the DTB to 1800/2000 mA for now |
+
+---
+
+## 11. Key file list
+
+| File | Purpose |
+|---|---|
+| `kernel_src_lf/` | Final LF source tree used |
+| `kernel_src_lf/arch/arm64/boot/Image` | Final kernel image |
+| `kernel_src_lf/drivers/power/supply/rk817_charger.c` | Fast-charge patch |
+| `kernel_src_lf/scripts/basic/fixdep.c` | Windows CRLF compatibility patch |
+| `kernel_src_lf/arch/arm64/Kconfig` | Disables `STACKPROTECTOR_PER_TASK` |
+| `kernel_src_lf/kernel/trace/Kconfig` | Disables new ftrace ABI options |
+| `kernel_src_lf/.config.gcc13_backup` | Complete 7260-line config base |
+| `factory_info/config` | Factory 7229-line runtime config |
+| `firmware_extract/boot/Image` | Stock kernel extracted from the official image, as a second safety net |
+| `build_kernel.sh` | Build script |
+| `deploy_fixed_kernel.sh` | Safe deploy script |
+| `verify_fixed_kernel.sh` | Post-reboot verification script |
+| `sync_missing.py` | Restores the 41 files tar missed |
+
+---
+
+## 12. Lessons learned
+
+1. **Old Rockchip kernels are extremely sensitive to compiler version.** With identical source and config, a newer compiler enabling a few extra ABI options via `olddefconfig` is enough to cause logo offset and broken WiFi.
+2. **Static compatibility checks cannot predict runtime behavior.** Even with matching vermagic, MODVERSIONS and symbol dependencies, the kernel can still misbehave due to changes in PAC/MTE/stack-protector/ftrace instrumentation.
+3. **The user's observation of "the first boot logo is offset" was the most valuable clue**, redirecting the investigation from the WiFi module to the kernel ABI.
+4. On Windows, the main trouble in building a Linux kernel is not the code but environment issues: CRLF, reserved filenames, symlinks and missing Unix tools.
+5. The code that actually fixed slow charging was a single line; the remaining dozen-plus hours went into keeping the compiler from introducing features the factory build never had.
