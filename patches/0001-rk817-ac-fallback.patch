@@ -1,0 +1,23 @@
+--- a/drivers/power/supply/rk817_charger.c
++++ b/drivers/power/supply/rk817_charger.c
+@@ -1094,14 +1094,15 @@
+ 		   rk817_charge_get_plug_in_status(charge)) {
+ 		/*
+ 		 * The RK817 detects external VBUS, but this board's USB PHY has
+-		 * not provided an SDP/DCP/CDP classification. Use the conservative
+-		 * USB charger current limit rather than leaving charging disabled.
++		 * not provided an SDP/DCP/CDP classification. Treat it as an AC
++		 * charger so the DTB max_input_current (e.g. 1500mA) is honoured
++		 * instead of the conservative USB 450mA fallback.
+ 		 */
+ 		dev_warn(charge->dev,
+-			 "VBUS present without extcon charger type; using USB fallback\n");
++			 "VBUS present without extcon charger type; using AC fallback\n");
+ 
+-		charge->usb_charger = USB_TYPE_USB_CHARGER;
+-		rk817_charge_set_chrg_param(charge, USB_TYPE_USB_CHARGER);
++		charge->usb_charger = USB_TYPE_AC_CHARGER;
++		rk817_charge_set_chrg_param(charge, USB_TYPE_AC_CHARGER);
+ 	}
+ }
+ 
