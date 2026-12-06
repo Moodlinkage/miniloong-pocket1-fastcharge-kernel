@@ -1,0 +1,21 @@
+# Local build artifacts
+*.o
+*.ko
+*.map
+Image
+System.map
+modules.order
+modules.builtin
+.tmp_vmlinux*
+
+# Downloaded source and toolchain are not stored in this repo
+kernel_src_lf/
+kernel_src/
+kernel_5_10_226/
+toolchain/
+
+# Local secrets and editor files
+.env
+*.swp
+*.bak
+.DS_Store
