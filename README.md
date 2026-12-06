@@ -28,12 +28,12 @@ dArkOS 的 RK817 充电驱动检测到 VBUS，但板子的 USB PHY 没有提供 
 
 ## 实测结果
 
-| 项目 | 改造前 | 改造后 |
-|---|---|---|
-| 电池充电电流 | 约 200–300 mA | 约 1.08–1.20 A |
-| DTB `max_input_current` | 1500 mA（未生效） | 1500 mA（生效） |
-| WiFi / SSH | 正常 | 正常 |
-| 开机画面 | 正常 | 正常 |
+| 项目                      | 改造前          | 改造后           |
+| ----------------------- | ------------ | ------------- |
+| 电池充电电流                  | 约 200–300 mA | 约 1.08–1.20 A |
+| DTB `max_input_current` | 1500 mA（未生效） | 1500 mA（生效）   |
+| WiFi / SSH              | 正常           | 正常            |
+| 开机画面                    | 正常           | 正常            |
 
 日志确认：
 
@@ -41,7 +41,7 @@ dArkOS 的 RK817 充电驱动检测到 VBUS，但板子的 USB PHY 没有提供 
 rk817-charger: VBUS present without extcon charger type; using AC fallback
 ```
 
-## 仓库内容
+仓库内容
 
 ```text
 patches/   内核源码补丁（git diff 格式）
